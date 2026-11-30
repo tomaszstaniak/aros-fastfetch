@@ -113,7 +113,7 @@ def stage(drawer, target, version, build):
 def completions(drawer):
     # What TAB offers after "fastfetch" in Limpet: Completions/fastfetch
     # beside the program (scripts/completions.py writes the file).
-    (drawer / "Completions").mkdir()
+    (drawer / "Completions").mkdir(exist_ok=True)
     shutil.copy2(ROOT / "packaging" / "Completions" / "fastfetch", drawer / "Completions" / "fastfetch")
 
 

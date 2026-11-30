@@ -64,7 +64,8 @@ TAB completion
 --------------
 In Limpet 0.14.0 or later, TAB completes the options and their values:
 "fastfetch --logo-t" and TAB gives --logo-type, TAB after it the types.
-The list is the file Completions/fastfetch in this drawer.
+Limpet 0.16.0 or later shows the matches in a list and says what each
+option does. The list is the file Completions/fastfetch in this drawer.
 
 Limitations
 -----------

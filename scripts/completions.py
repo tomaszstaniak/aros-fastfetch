@@ -6,7 +6,10 @@
 Made from the option list fastfetch itself prints its help from
 (work/fastfetch/doc/help.json) and from the names of the presets the package
 holds. Limpet (0.14.0 or later) reads the file from the program's drawer;
-the format is described in Limpet's doc/prompt-and-completion.md.
+the format is described in Limpet's doc/prompt-and-completion.md. The "#:"
+lines are the options' descriptions, shown by Limpet 0.16.0 or later and
+skipped as comments by earlier ones. The file stays under 16384 bytes, the
+most Limpet 0.14.0 and 0.15.0 read.
 """
 import json, re, sys
 from pathlib import Path
@@ -35,6 +38,16 @@ def value(option, presets):
     return " <value>"
 
 
+def note(text):
+    """A description as a #: line holds it: one line, at most 72 bytes."""
+    text = " ".join(text.split()).split(". ")[0].rstrip(".")
+    if "$" in text or "`" in text:
+        return ""
+    while len(text.encode()) > 72:
+        text = text.rsplit(" ", 1)[0]
+    return text
+
+
 def main():
     src = ROOT / "work" / "fastfetch"
     presets = sorted(p.stem for d in (src / "presets", ROOT / "packaging" / "presets") for p in d.glob("*.jsonc"))
@@ -50,10 +63,15 @@ def main():
                 if not all(WORD.match(n) for n in names):
                     raise RuntimeError(f"option name not usable in a definition: {names}")
                 lines.append("option " + " ".join(names) + value(option, ["none"] + presets))
+                if note(option.get("desc", "")):
+                    lines.append("#: " + note(option["desc"]))
     out = ROOT / "packaging" / "Completions" / "fastfetch"
     out.parent.mkdir(exist_ok=True)
-    out.write_text("\n".join(lines) + "\n")
-    print(f"{out}: {len(lines) - 2} options")
+    text = "\n".join(lines) + "\n"
+    if len(text.encode()) > 16384:
+        raise RuntimeError(f"the definition has {len(text.encode())} bytes; Limpet 0.15.0 reads at most 16384")
+    out.write_text(text)
+    print(f"{out}: {sum(l.startswith('option ') for l in lines)} options, {len(text.encode())} bytes")
 
 
 if __name__ == "__main__":
